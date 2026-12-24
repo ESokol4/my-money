@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Budget Tracker</title>
+<style>
+:root {
+  --green: #16865b;
+  --dark: #173d32;
+  --bg: #f4f7f5;
+  --white: #fff;
+  --red: #d94c4c;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: #25352e;
+}
+header {
+  background: var(--dark);
+  color: white;
+  padding: 24px 18px;
+  text-align: center;
+}
+header h1 { margin: 0 0 7px; }
+header p { margin: 0; color: #d4e6dc; }
+main {
+  max-width: 950px;
+  margin: auto;
+  padding: 18px;
+}
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 10px #00000009;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+}
+.stat { font-size: 13px; color: #65736b; }
+.amount { font-size: 23px; font-weight: bold; margin-top: 9px; }
+.income { color: var(--green); }
+.expense { color: var(--red); }
+h2 { font-size: 18px; margin-top: 0; }
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #dce4df;
+  font-size: 15px;
+  margin: 5px 0;
+}
+button {
+  background: var(--green);
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { opacity: .9; }
+.delete {
+  background: #fff0f0;
+  color: var(--red);
+  width: auto;
+  padding: 8px 12px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.transaction {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0ee;
+}
+.transaction small { color: #78847d; }
+.progress {
+  height: 12px;
+  background: #e8eee9;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.bar {
+  height: 100%;
+  background: var(--green);
+  width: 0;
+}
+.budget-item { margin: 15px 0; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #78847d;
+  font-size: 12px;
+}
+@media(max-width:600px) {
+  .cards { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .amount { font-size: 21px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>💰 My Budget Tracker</h1>
+  <p>Take control of your money, one day at a time.</p>
+</header>
+
+<main>
+  <div class="card">
+    <h2>📅 Monthly Overview</h2>
+    <input type="month" id="month">
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="stat">Total Income</div>
+      <div class="amount income" id="income">$0.00</div>
+    </div>
+    <div class="card">
+      <div class="stat">Total Expenses</div>
+      <div class="amount expense" id="expenses">$0.00</div>
+    </div>
+    <div class="card">
+      <div class="stat">Remaining Balance</div>
+      <div class="amount" id="balance">$0.00</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>➕ Add Transaction</h2>
+    <form id="transactionForm">
+      <div class="form-grid">
+        <input id="description" placeholder="Description" required>
+        <input id="amount" type="number" min="0.01" step="0.01"
+          placeholder="Amount ($)" required>
+        <select id="type">
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+        <select id="category">
+          <option>Salary</option>
+          <option>Housing</option>
+          <option>Utilities</option>
+          <option>Groceries</option>
+          <option>Transportation</option>
+          <option>Entertainment</option>
+          <option>Shopping</option>
+          <option>Healthcare</option>
+          <option>Savings</option>
+          <option>Other</option>
+        </select>
+        <input id="date" type="date" required>
+      </div>
+      <button type="submit">Add Transaction</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>📋 Transactions</h2>
+    <div id="transactions"></div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Monthly Budget</h2>
+    <p>Set your monthly spending limit.</p>
+    <input id="budgetLimit" type="number" min="0" step="0.01"
+      placeholder="Monthly budget ($)">
+    <button onclick="saveBudget()">Save Budget</button>
+    <div class="progress"><div class="bar" id="budgetBar"></div></div>
+    <p id="budgetText">No budget set.</p>
+  </div>
+
+  <div class="card">
+    <h2>💚 Savings Goal</h2>
+    <input id="savingsGoal" type="number" min="0" step="0.01"
+      placeholder="Your savings goal ($)">
+    <input id="savingsCurrent" type="number" min="0" step="0.01"
+      placeholder="Currently saved ($)">
+    <button onclick="saveSavings()">Update Savings</button>
+    <div class="progress"><div class="bar" id="savingsBar"></div></div>
+    <p id="savingsText">Set a savings goal to get started.</p>
+  </div>
+
+  <div class="card">
+    <h2>📊 Spending by Category</h2>
+    <div id="categorySummary"></div>
+  </div>
+
+  <div class="card">
+    <button onclick="exportCSV()">⬇️ Download Transactions (CSV)</button>
+  </div>
+</main>
+
+<footer>
+  My Budget Tracker · Your money, your future.
+  <br>Data is saved locally on this device.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => Number(n).toLocaleString("en-US", {
+  style: "currency", currency: "USD"
+});
+
+let transactions = JSON.parse(
+  localStorage.getItem("budgetTransactions") || "[]"
+);
+
+let settings = JSON.parse(
+  localStorage.getItem("budgetSettings") || "{}"
+);
+
+const today = new Date().toLocaleDateString("en-CA");
+$("month").value = today.slice(0,7);
+$("date").value = today;
+
+$("budgetLimit").value = settings.budget || "";
+$("savingsGoal").value = settings.goal || "";
+$("savingsCurrent").value = settings.saved || "";
+
+function persist() {
+  localStorage.setItem(
+    "budgetTransactions", JSON.stringify(transactions)
+  );
+  localStorage.setItem(
+    "budgetSettings", JSON.stringify(settings)
+  );
+}
+
+function currentTransactions() {
+  return transactions.filter(t =>
+    t.date.startsWith($("month").value)
+  );
+}
+
+$("transactionForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const amount = Number($("amount").value);
+  if (!Number.isFinite(amount) || amount <= 0) return;
+
+  transactions.push({
+    id: Date.now() + Math.random(),
+    description: $("description").value.trim(),
+    amount,
+    type: $("type").value,
+    category: $("category").value,
+    date: $("date").value
+  });
+
+  persist();
+  this.reset();
+  $("date").value = today;
+  render();
+});
+
+function deleteTransaction(id) {
+  if (!confirm("Delete this transaction?")) return;
+  transactions = transactions.filter(t => t.id !== id);
+  persist();
+  render();
+}
+
+function saveBudget() {
+  settings.budget = Math.max(0, Number($("budgetLimit").value) || 0);
+  persist();
+  render();
+}
+
+function saveSavings() {
+  settings.goal = Math.max(0, Number($("savingsGoal").value) || 0);
+  settings.saved = Math.max(0, Number($("savingsCurrent").value) || 0);
+  persist();
+  render();
+}
+
+function render() {
+  const list = currentTransactions();
+
+  const income = list
+    .filter(t => t.type === "income")
+    .reduce((s,t) => s + t.amount, 0);
+
+  const expenses = list
+    .filter(t => t.type === "expense")
+    .reduce((s,t) => s + t.amount, 0);
+
+  $("income").textContent = money(income);
+  $("expenses").textContent = money(expenses);
+  $("balance").textContent = money(income - expenses);
+
+  $("balance").style.color =
+    income - expenses < 0 ? "var(--red)" : "var(--green)";
+
+  $("transactions").innerHTML = "";
+
+  if (!list.length) {
+    $("transactions").textContent = "No transactions this month yet.";
+  }
+
+  list.slice().sort((a,b) => b.date.localeCompare(a.date))
+    .forEach(t => {
+      const div = document.createElement("div");
+      div.className = "transaction";
+
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = t.description;
+      const details = document.createElement("small");
+      details.textContent = ` ${t.category} · ${t.date}`;
+
+      info.append(name, document.createElement("br"), details);
+
+      const right = document.createElement("div");
+      right.style.textAlign = "right";
+
+      const value = document.createElement("strong");
+      value.className = t.type;
+      value.textContent =
+        (t.type === "income" ? "+" : "-") + money(t.amount);
+
+      const del = document.createElement("button");
+      del.className = "delete";
+      del.textContent = "Delete";
+      del.onclick = () => deleteTransaction(t.id);
+
+      right.append(value, del);
+      div.append(info, right);
+      $("transactions").append(div);
+    });
+
+  const budget = Number(settings.budget) || 0;
+  const percent = budget ? expenses / budget * 100 : 0;
+
+  $("budgetBar").style.width = Math.min(percent,100) + "%";
+  $("budgetBar").style.background =
+    percent > 100 ? "var(--red)" : "var(--green)";
+
+  $("budgetText").textContent = budget
+    ? `${money(expenses)} spent of ${money(budget)}. ${
+        money(Math.max(0,budget-expenses))} remaining.`
+    : "No budget set.";
+
+  const goal = Number(settings.goal) || 0;
+  const saved = Number(settings.saved) || 0;
+  const savingPercent = goal ? saved / goal * 100 : 0;
+
+  $("savingsBar").style.width =
+    Math.min(savingPercent,100) + "%";
+
+  $("savingsText").textContent = goal
+    ? `${money(saved)} saved of ${money(goal)} (${Math.round(savingPercent)}%).`
+    : "Set a savings goal to get started.";
+
+  const categories = {};
+  list.filter(t => t.type === "expense").forEach(t => {
+    categories[t.category] = (categories[t.category] || 0) + t.amount;
+  });
+
+  $("categorySummary").innerHTML = "";
+
+  if (!Object.keys(categories).length) {
+    $("categorySummary").textContent = "No spending recorded yet.";
+  }
+
+  Object.entries(categories).sort((a,b) => b[1]-a[1])
+    .forEach(([category, amount]) => {
+      const line = document.createElement("p");
+      line.textContent = `${category}: ${money(amount)}`;
+      $("categorySummary").append(line);
+    });
+}
+
+function exportCSV() {
+  const rows = [
+    ["Date","Description","Type","Category","Amount"],
+    ...currentTransactions().map(t => [
+      t.date, t.description, t.type, t.category, t.amount
+    ])
+  ];
+
+  const csv = rows.map(row =>
+    row.map(value =>
+      '"' + String(value).replace(/"/g,'""') + '"'
+    ).join(",")
+  ).join("\n");
+
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "budget-transactions.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+$("month").addEventListener("change", render);
+
+render();
+</script>
+</body>
+</html>
