@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Budget Tracker</title>
+
 <style>
 :root {
   --green: #16865b;
@@ -12,26 +13,32 @@
   --white: #fff;
   --red: #d94c4c;
 }
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: var(--bg);
   color: #25352e;
 }
+
 header {
   background: var(--dark);
   color: white;
   padding: 24px 18px;
   text-align: center;
 }
+
 header h1 { margin: 0 0 7px; }
 header p { margin: 0; color: #d4e6dc; }
+
 main {
   max-width: 950px;
   margin: auto;
   padding: 18px;
 }
+
 .card {
   background: white;
   padding: 18px;
@@ -39,16 +46,29 @@ main {
   margin-bottom: 16px;
   box-shadow: 0 2px 10px #00000009;
 }
+
 .cards {
   display: grid;
   grid-template-columns: repeat(3,1fr);
   gap: 12px;
 }
+
 .stat { font-size: 13px; color: #65736b; }
-.amount { font-size: 23px; font-weight: bold; margin-top: 9px; }
+
+.amount {
+  font-size: 23px;
+  font-weight: bold;
+  margin-top: 9px;
+}
+
 .income { color: var(--green); }
 .expense { color: var(--red); }
-h2 { font-size: 18px; margin-top: 0; }
+
+h2 {
+  font-size: 18px;
+  margin-top: 0;
+}
+
 input, select, button {
   width: 100%;
   padding: 12px;
@@ -57,6 +77,7 @@ input, select, button {
   font-size: 15px;
   margin: 5px 0;
 }
+
 button {
   background: var(--green);
   color: white;
@@ -64,18 +85,22 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
+
 button:hover { opacity: .9; }
+
 .delete {
   background: #fff0f0;
   color: var(--red);
   width: auto;
   padding: 8px 12px;
 }
+
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+
 .transaction {
   display: flex;
   justify-content: space-between;
@@ -84,7 +109,9 @@ button:hover { opacity: .9; }
   padding: 12px 0;
   border-bottom: 1px solid #edf0ee;
 }
+
 .transaction small { color: #78847d; }
+
 .progress {
   height: 12px;
   background: #e8eee9;
@@ -92,64 +119,177 @@ button:hover { opacity: .9; }
   overflow: hidden;
   margin: 12px 0;
 }
+
 .bar {
   height: 100%;
   background: var(--green);
   width: 0;
 }
+
 .budget-item { margin: 15px 0; }
+
 footer {
   text-align: center;
   padding: 25px;
   color: #78847d;
   font-size: 12px;
 }
+
+/* Spending pie chart */
+
+.chart-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 35px;
+  flex-wrap: wrap;
+  padding: 20px 0;
+}
+
+.pie-chart {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: #e8eee9;
+  flex-shrink: 0;
+  box-shadow: 0 3px 12px #00000012;
+  position: relative;
+}
+
+/* White center creates a donut-style chart */
+
+.pie-chart::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  background: white;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.chart-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.legend-color {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.chart-total {
+  text-align: center;
+  font-size: 13px;
+  color: #65736b;
+  margin-top: 12px;
+}
+
+.chart-total strong {
+  display: block;
+  font-size: 21px;
+  color: var(--dark);
+  margin-top: 5px;
+}
+
+#categorySummary {
+  margin-top: 15px;
+}
+
+#categorySummary p {
+  padding: 10px 0;
+  border-bottom: 1px solid #edf0ee;
+}
+
 @media(max-width:600px) {
   .cards { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; }
   .amount { font-size: 21px; }
+
+  .chart-container {
+    gap: 20px;
+  }
+
+  .pie-chart {
+    width: 180px;
+    height: 180px;
+  }
+
+  .pie-chart::after {
+    width: 82px;
+    height: 82px;
+  }
 }
 </style>
 </head>
 
 <body>
+
 <header>
   <h1>💰 My Budget Tracker</h1>
   <p>Take control of your money, one day at a time.</p>
 </header>
 
 <main>
+
   <div class="card">
     <h2>📅 Monthly Overview</h2>
     <input type="month" id="month">
   </div>
 
   <div class="cards">
+
     <div class="card">
       <div class="stat">Total Income</div>
       <div class="amount income" id="income">$0.00</div>
     </div>
+
     <div class="card">
       <div class="stat">Total Expenses</div>
       <div class="amount expense" id="expenses">$0.00</div>
     </div>
+
     <div class="card">
       <div class="stat">Remaining Balance</div>
       <div class="amount" id="balance">$0.00</div>
     </div>
+
   </div>
 
   <div class="card">
     <h2>➕ Add Transaction</h2>
+
     <form id="transactionForm">
+
       <div class="form-grid">
-        <input id="description" placeholder="Description" required>
-        <input id="amount" type="number" min="0.01" step="0.01"
-          placeholder="Amount ($)" required>
+
+        <input id="description"
+          placeholder="Description" required>
+
+        <input id="amount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          placeholder="Amount ($)"
+          required>
+
         <select id="type">
           <option value="income">Income</option>
           <option value="expense">Expense</option>
         </select>
+
         <select id="category">
           <option>Salary</option>
           <option>Housing</option>
@@ -162,9 +302,13 @@ footer {
           <option>Savings</option>
           <option>Other</option>
         </select>
+
         <input id="date" type="date" required>
+
       </div>
+
       <button type="submit">Add Transaction</button>
+
     </form>
   </div>
 
@@ -176,32 +320,77 @@ footer {
   <div class="card">
     <h2>🎯 Monthly Budget</h2>
     <p>Set your monthly spending limit.</p>
-    <input id="budgetLimit" type="number" min="0" step="0.01"
+
+    <input id="budgetLimit"
+      type="number"
+      min="0"
+      step="0.01"
       placeholder="Monthly budget ($)">
+
     <button onclick="saveBudget()">Save Budget</button>
-    <div class="progress"><div class="bar" id="budgetBar"></div></div>
+
+    <div class="progress">
+      <div class="bar" id="budgetBar"></div>
+    </div>
+
     <p id="budgetText">No budget set.</p>
   </div>
 
   <div class="card">
     <h2>💚 Savings Goal</h2>
-    <input id="savingsGoal" type="number" min="0" step="0.01"
+
+    <input id="savingsGoal"
+      type="number"
+      min="0"
+      step="0.01"
       placeholder="Your savings goal ($)">
-    <input id="savingsCurrent" type="number" min="0" step="0.01"
+
+    <input id="savingsCurrent"
+      type="number"
+      min="0"
+      step="0.01"
       placeholder="Currently saved ($)">
+
     <button onclick="saveSavings()">Update Savings</button>
-    <div class="progress"><div class="bar" id="savingsBar"></div></div>
+
+    <div class="progress">
+      <div class="bar" id="savingsBar"></div>
+    </div>
+
     <p id="savingsText">Set a savings goal to get started.</p>
   </div>
 
+  <!-- Spending by Category with Pie Chart -->
+
   <div class="card">
+
     <h2>📊 Spending by Category</h2>
+
+    <div class="chart-container">
+
+      <div>
+        <div id="categoryPie" class="pie-chart"></div>
+
+        <div class="chart-total">
+          Total Spending
+          <strong id="categoryTotal">$0.00</strong>
+        </div>
+      </div>
+
+      <div id="categoryLegend" class="chart-legend"></div>
+
+    </div>
+
     <div id="categorySummary"></div>
+
   </div>
 
   <div class="card">
-    <button onclick="exportCSV()">⬇️ Download Transactions (CSV)</button>
+    <button onclick="exportCSV()">
+      ⬇️ Download Transactions (CSV)
+    </button>
   </div>
+
 </main>
 
 <footer>
@@ -210,9 +399,12 @@ footer {
 </footer>
 
 <script>
+
 const $ = id => document.getElementById(id);
+
 const money = n => Number(n).toLocaleString("en-US", {
-  style: "currency", currency: "USD"
+  style: "currency",
+  currency: "USD"
 });
 
 let transactions = JSON.parse(
@@ -224,6 +416,7 @@ let settings = JSON.parse(
 );
 
 const today = new Date().toLocaleDateString("en-CA");
+
 $("month").value = today.slice(0,7);
 $("date").value = today;
 
@@ -231,14 +424,21 @@ $("budgetLimit").value = settings.budget || "";
 $("savingsGoal").value = settings.goal || "";
 $("savingsCurrent").value = settings.saved || "";
 
+/* Save data locally */
+
 function persist() {
   localStorage.setItem(
-    "budgetTransactions", JSON.stringify(transactions)
+    "budgetTransactions",
+    JSON.stringify(transactions)
   );
+
   localStorage.setItem(
-    "budgetSettings", JSON.stringify(settings)
+    "budgetSettings",
+    JSON.stringify(settings)
   );
 }
+
+/* Transactions for selected month */
 
 function currentTransactions() {
   return transactions.filter(t =>
@@ -246,10 +446,14 @@ function currentTransactions() {
   );
 }
 
+/* Add transaction */
+
 $("transactionForm").addEventListener("submit", function(e) {
+
   e.preventDefault();
 
   const amount = Number($("amount").value);
+
   if (!Number.isFinite(amount) || amount <= 0) return;
 
   transactions.push({
@@ -262,37 +466,77 @@ $("transactionForm").addEventListener("submit", function(e) {
   });
 
   persist();
+
   this.reset();
+
   $("date").value = today;
+
   render();
+
 });
 
+/* Delete transaction */
+
 function deleteTransaction(id) {
+
   if (!confirm("Delete this transaction?")) return;
+
   transactions = transactions.filter(t => t.id !== id);
+
   persist();
+
   render();
+
 }
+
+/* Save budget */
 
 function saveBudget() {
-  settings.budget = Math.max(0, Number($("budgetLimit").value) || 0);
+
+  settings.budget = Math.max(
+    0,
+    Number($("budgetLimit").value) || 0
+  );
+
   persist();
+
   render();
+
 }
+
+/* Save savings goal */
 
 function saveSavings() {
-  settings.goal = Math.max(0, Number($("savingsGoal").value) || 0);
-  settings.saved = Math.max(0, Number($("savingsCurrent").value) || 0);
+
+  settings.goal = Math.max(
+    0,
+    Number($("savingsGoal").value) || 0
+  );
+
+  settings.saved = Math.max(
+    0,
+    Number($("savingsCurrent").value) || 0
+  );
+
   persist();
+
   render();
+
 }
 
+/* Main rendering function */
+
 function render() {
+
   const list = currentTransactions();
+
+  /* Income */
 
   const income = list
     .filter(t => t.type === "income")
     .reduce((s,t) => s + t.amount, 0);
+
+  /* Expenses */
 
   const expenses = list
     .filter(t => t.type === "expense")
@@ -303,60 +547,93 @@ function render() {
   $("balance").textContent = money(income - expenses);
 
   $("balance").style.color =
-    income - expenses < 0 ? "var(--red)" : "var(--green)";
+    income - expenses < 0
+      ? "var(--red)"
+      : "var(--green)";
+
+  /* Transaction list */
 
   $("transactions").innerHTML = "";
 
   if (!list.length) {
-    $("transactions").textContent = "No transactions this month yet.";
+    $("transactions").textContent =
+      "No transactions this month yet.";
   }
 
-  list.slice().sort((a,b) => b.date.localeCompare(a.date))
+  list.slice()
+    .sort((a,b) => b.date.localeCompare(a.date))
     .forEach(t => {
+
       const div = document.createElement("div");
       div.className = "transaction";
 
       const info = document.createElement("div");
+
       const name = document.createElement("strong");
       name.textContent = t.description;
+
       const details = document.createElement("small");
       details.textContent = ` ${t.category} · ${t.date}`;
 
-      info.append(name, document.createElement("br"), details);
+      info.append(
+        name,
+        document.createElement("br"),
+        details
+      );
 
       const right = document.createElement("div");
       right.style.textAlign = "right";
 
       const value = document.createElement("strong");
       value.className = t.type;
+
       value.textContent =
         (t.type === "income" ? "+" : "-") + money(t.amount);
 
       const del = document.createElement("button");
       del.className = "delete";
       del.textContent = "Delete";
+
       del.onclick = () => deleteTransaction(t.id);
 
       right.append(value, del);
+
       div.append(info, right);
+
       $("transactions").append(div);
+
     });
 
-  const budget = Number(settings.budget) || 0;
-  const percent = budget ? expenses / budget * 100 : 0;
+  /* Monthly budget progress */
 
-  $("budgetBar").style.width = Math.min(percent,100) + "%";
+  const budget = Number(settings.budget) || 0;
+
+  const percent = budget
+    ? expenses / budget * 100
+    : 0;
+
+  $("budgetBar").style.width =
+    Math.min(percent,100) + "%";
+
   $("budgetBar").style.background =
-    percent > 100 ? "var(--red)" : "var(--green)";
+    percent > 100
+      ? "var(--red)"
+      : "var(--green)";
 
   $("budgetText").textContent = budget
     ? `${money(expenses)} spent of ${money(budget)}. ${
-        money(Math.max(0,budget-expenses))} remaining.`
+        money(Math.max(0,budget-expenses))
+      } remaining.`
     : "No budget set.";
+
+  /* Savings goal */
 
   const goal = Number(settings.goal) || 0;
   const saved = Number(settings.saved) || 0;
-  const savingPercent = goal ? saved / goal * 100 : 0;
+
+  const savingPercent = goal
+    ? saved / goal * 100
+    : 0;
 
   $("savingsBar").style.width =
     Math.min(savingPercent,100) + "%";
@@ -365,30 +642,133 @@ function render() {
     ? `${money(saved)} saved of ${money(goal)} (${Math.round(savingPercent)}%).`
     : "Set a savings goal to get started.";
 
+  /* Spending by Category */
+
   const categories = {};
-  list.filter(t => t.type === "expense").forEach(t => {
-    categories[t.category] = (categories[t.category] || 0) + t.amount;
-  });
+
+  list
+    .filter(t => t.type === "expense")
+    .forEach(t => {
+
+      categories[t.category] =
+        (categories[t.category] || 0) + t.amount;
+
+    });
+
+  const entries = Object.entries(categories)
+    .sort((a,b) => b[1] - a[1]);
+
+  const total = entries.reduce(
+    (sum, item) => sum + item[1],
+    0
+  );
 
   $("categorySummary").innerHTML = "";
+  $("categoryLegend").innerHTML = "";
 
-  if (!Object.keys(categories).length) {
-    $("categorySummary").textContent = "No spending recorded yet.";
+  $("categoryTotal").textContent = money(total);
+
+  /* Colors for categories */
+
+  const colors = [
+    "#16865b",
+    "#3498db",
+    "#f1c40f",
+    "#e74c3c",
+    "#9b59b6",
+    "#e67e22",
+    "#1abc9c",
+    "#34495e",
+    "#ff69b4",
+    "#95a5a6"
+  ];
+
+  /* Empty chart */
+
+  if (total === 0) {
+
+    $("categoryPie").style.background = "#e8eee9";
+
+    $("categoryLegend").textContent =
+      "No spending recorded yet.";
+
+    $("categorySummary").textContent =
+      "No spending recorded yet.";
+
+  } else {
+
+    /* Create pie chart slices */
+
+    let currentAngle = 0;
+
+    const slices = [];
+
+    entries.forEach(([category, amount], index) => {
+
+      const percentage = amount / total * 100;
+
+      const nextAngle =
+        currentAngle + percentage * 3.6;
+
+      const color = colors[index % colors.length];
+
+      slices.push(
+        `${color} ${currentAngle}deg ${nextAngle}deg`
+      );
+
+      currentAngle = nextAngle;
+
+      /* Create legend */
+
+      const legend = document.createElement("div");
+      legend.className = "legend-item";
+
+      const swatch = document.createElement("span");
+      swatch.className = "legend-color";
+      swatch.style.background = color;
+
+      const label = document.createElement("span");
+
+      label.textContent =
+        `${category} (${percentage.toFixed(1)}%)`;
+
+      legend.append(swatch, label);
+
+      $("categoryLegend").append(legend);
+
+      /* Category dollar totals */
+
+      const line = document.createElement("p");
+
+      line.textContent =
+        `${category}: ${money(amount)}`;
+
+      $("categorySummary").append(line);
+
+    });
+
+    /* Apply chart */
+
+    $("categoryPie").style.background =
+      `conic-gradient(${slices.join(", ")})`;
+
   }
 
-  Object.entries(categories).sort((a,b) => b[1]-a[1])
-    .forEach(([category, amount]) => {
-      const line = document.createElement("p");
-      line.textContent = `${category}: ${money(amount)}`;
-      $("categorySummary").append(line);
-    });
 }
 
+/* Export CSV */
+
 function exportCSV() {
+
   const rows = [
     ["Date","Description","Type","Category","Amount"],
+
     ...currentTransactions().map(t => [
-      t.date, t.description, t.type, t.category, t.amount
+      t.date,
+      t.description,
+      t.type,
+      t.category,
+      t.amount
     ])
   ];
 
@@ -398,18 +778,32 @@ function exportCSV() {
     ).join(",")
   ).join("\n");
 
-  const blob = new Blob([csv], {type:"text/csv"});
+  const blob = new Blob([csv], {
+    type: "text/csv"
+  });
+
   const url = URL.createObjectURL(blob);
+
   const a = document.createElement("a");
+
   a.href = url;
   a.download = "budget-transactions.csv";
+
   a.click();
+
   URL.revokeObjectURL(url);
+
 }
+
+/* Update when month changes */
 
 $("month").addEventListener("change", render);
 
+/* Initial display */
+
 render();
+
 </script>
+
 </body>
 </html>
